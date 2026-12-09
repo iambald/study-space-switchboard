@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Calculator logic lives in `src/lib/calculator.ts` as a pure `pressKey` reducer, tested in `src/test/calculator.test.ts`; the component only renders. Why: keeps the maths testable.
+- The new-tab launcher is `src/lib/open-home-tab.ts` and is only called from click/key handlers. Why: browsers block new tabs opened outside a user action.
