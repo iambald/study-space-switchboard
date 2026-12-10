@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade</title>
+<meta name="description" content="A dark-mode game portal.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-raised: #131722;
+    --bg-hover: #1a2030;
+    --line: #232a3b;
+    --text: #e9ecf5;
+    --text-dim: #8e97ad;
+    --accent: #7cf5c4;
+    --accent-ink: #06231a;
+    --danger: #ff5d6c;
+    --danger-ink: #2a0409;
+    --radius: 16px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(124, 245, 196, .08), transparent 60%),
+      radial-gradient(700px 400px at 0% 0%, rgba(110, 130, 255, .08), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px clamp(16px, 4vw, 40px);
+    background: rgba(11, 13, 18, .82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 18px; letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .logo-mark svg { width: 18px; height: 18px; }
+  .logo em { font-style: normal; color: var(--accent); }
+
+  .search {
+    position: relative;
+    width: 100%; max-width: 520px;
+    justify-self: center;
+  }
+  .search svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-dim); pointer-events: none;
+  }
+  .search input {
+    width: 100%; height: 42px;
+    padding: 0 14px 0 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+  }
+  .search input::placeholder { color: var(--text-dim); }
+  .search input:focus { border-color: var(--accent); outline: none; }
+
+  .panic {
+    height: 42px; padding: 0 18px;
+    border: 0; border-radius: 999px;
+    background: var(--danger); color: var(--danger-ink);
+    font-weight: 800; letter-spacing: .02em;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .panic:hover { filter: brightness(1.1); }
+  .panic:active { transform: scale(.96); }
+
+  /* ---------- Browse ---------- */
+  main { padding: 28px clamp(16px, 4vw, 40px) 64px; max-width: 1400px; margin: 0 auto; }
+  .headline { margin: 0 0 4px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; }
+  .count { margin: 0 0 20px; color: var(--text-dim); font-family: var(--mono); font-size: 13px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .pill {
+    padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent;
+    color: var(--text-dim); font-weight: 600; font-size: 14px;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .pill:hover { background: var(--bg-hover); color: var(--text); }
+  .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .grid {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .card {
+    display: flex; flex-direction: column;
+    padding: 0; text-align: left;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--bg-raised); overflow: hidden;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 18px 40px -18px rgba(124, 245, 196, .35);
+  }
+  .banner { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .banner-art {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    background-size: cover; background-position: center;
+    font-size: 54px; font-weight: 900; letter-spacing: -.04em;
+    color: rgba(255, 255, 255, .92);
+    text-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+  }
+  .card:hover .banner-art, .card:focus-visible .banner-art { transform: scale(1.1); }
+  .card-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+  .card-title { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag {
+    justify-self: start;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--bg-hover); color: var(--accent);
+    font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .empty {
+    padding: 56px 16px; text-align: center; color: var(--text-dim);
+    border: 1px dashed var(--line); border-radius: var(--radius);
+  }
+
+  /* ---------- Theater player ---------- */
+  .player {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column;
+    background: #000;
+  }
+  .player-bar {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-raised); border-bottom: 1px solid var(--line);
+  }
+  .player-title { text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: transparent; font-weight: 600; font-size: 14px; white-space: nowrap;
+  }
+  .bar-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .bar-btn svg { width: 15px; height: 15px; }
+  .player iframe { flex: 1; width: 100%; border: 0; display: block; background: #000; }
+  body.playing { overflow: hidden; }
+
+  @media (max-width: 600px) {
+    .logo span { display: none; }
+    .panic { padding: 0 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .banner-art, .panic, .pill { transition: none; }
+    .card:hover, .card:focus-visible { transform: none; }
+    .card:hover .banner-art, .card:focus-visible .banner-art { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h10a5 5 0 0 1 5 5v2a5 5 0 0 1-8.5 3.5h-3A5 5 0 0 1 2 13v-2a5 5 0 0 1 5-5Zm0 3v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
+    </div>
+    <span>Night<em>Arcade</em></span>
+  </div>
+
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search games…" aria-label="Search games" autocomplete="off">
+  </label>
+
+  <button id="panic" class="panic" type="button">Panic</button>
+</header>
+
+<main id="browse">
+  <h1 class="headline">Pick a game</h1>
+  <p id="count" class="count" aria-live="polite"></p>
+  <div id="pills" class="pills" role="group" aria-label="Categories"></div>
+  <div id="grid" class="grid"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<section id="player" class="player" hidden aria-label="Game player">
+  <div class="player-bar">
+    <button id="back" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      Back to Games
+    </button>
+    <div id="player-title" class="player-title"></div>
+    <button id="fullscreen" class="bar-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      Fullscreen
+    </button>
+  </div>
+  <iframe id="frame" title="Game" allow="autoplay; fullscreen; gamepad; focus-without-user-activation" allowfullscreen></iframe>
+</section>
+
+<script>
+  // ============================================================
+  //  GAME LIST — add a new game by copying a line below.
+  //    title:     name shown on the card
+  //    category:  must match one of CATEGORIES (below)
+  //    thumbnail: image address, or '' for an automatic gradient
+  //    path:      where the game's .html file lives
+  // ============================================================
+  const GAMES = [
+    { title: 'Snow Rider 3D', category: '3D / Unity', thumbnail: '', path: '/games/snowrider.html' },
+  ];
+
+  // Filter tabs, in the order they appear. 'All' always shows everything.
+  const CATEGORIES = ['All', '3D / Unity', 'Action', 'Driving', 'Puzzle'];
+
+  // Where the Panic button sends the tab.
+  const PANIC_URL = 'https://launchpad.classlink.com/';
+  // ============================================================
+
+  const $ = (id) => document.getElementById(id);
+  const state = { query: '', category: 'All' };
+
+  // A stable gradient per title, used when a game has no thumbnail.
+  function gradientFor(title) {
+    let h = 0;
+    for (const ch of title) h = (h * 31 + ch.codePointAt(0)) % 360;
+    return `linear-gradient(135deg, hsl(${h} 70% 42%), hsl(${(h + 70) % 360} 75% 28%))`;
+  }
+
+  function initials(title) {
+    return title.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+  }
+
+  function renderPills() {
+    const wrap = $('pills');
+    wrap.replaceChildren();
+    for (const name of CATEGORIES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill';
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(name === state.category));
+      b.addEventListener('click', () => { state.category = name; renderPills(); renderGrid(); });
+      wrap.append(b);
+    }
+  }
+
+  function renderGrid() {
+    const q = state.query.trim().toLowerCase();
+    const shown = GAMES.filter((g) =>
+      (state.category === 'All' || g.category === state.category) &&
+      (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
+    );
+
+    const grid = $('grid');
+    grid.replaceChildren();
+    for (const game of shown) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card';
+      card.setAttribute('aria-label', `Play ${game.title}`);
+
+      const banner = document.createElement('div');
+      banner.className = 'banner';
+      const art = document.createElement('div');
+      art.className = 'banner-art';
+      if (game.thumbnail) {
+        art.style.backgroundImage = `url("${encodeURI(game.thumbnail)}")`;
+      } else {
+        art.style.backgroundImage = gradientFor(game.title);
+        art.textContent = initials(game.title);
+      }
+      banner.append(art);
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = game.title;
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = game.category;
+      body.append(title, tag);
+
+      card.append(banner, body);
+      card.addEventListener('click', () => openGame(game));
+      grid.append(card);
+    }
+
+    $('count').textContent = `${shown.length} of ${GAMES.length} ${GAMES.length === 1 ? 'game' : 'games'}`;
+    const empty = $('empty');
+    empty.hidden = shown.length > 0;
+    if (!shown.length) {
+      empty.textContent = q
+        ? `No games match "${state.query.trim()}".`
+        : `No ${state.category} games yet.`;
+    }
+  }
+
+  function openGame(game) {
+    $('player-title').textContent = game.title;
+    $('frame').title = game.title;
+    $('frame').src = game.path;
+    $('player').hidden = false;
+    document.body.classList.add('playing');
+    $('frame').focus();
+  }
+
+  function closeGame() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    $('player').hidden = true;
+    $('frame').src = 'about:blank'; // stops the game and its sound
+    document.body.classList.remove('playing');
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $('player').requestFullscreen().catch(() => {});
+  }
+
+  $('search').addEventListener('input', (e) => { state.query = e.target.value; renderGrid(); });
+  $('back').addEventListener('click', closeGame);
+  $('fullscreen').addEventListener('click', toggleFullscreen);
+  // replace() keeps this page out of the tab's Back history.
+  $('panic').addEventListener('click', () => window.location.replace(PANIC_URL));
+
+  renderPills();
+  renderGrid();
+</script>
+</body>
+</html>
