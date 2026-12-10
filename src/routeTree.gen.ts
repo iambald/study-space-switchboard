@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SnowriderDothtmlRouteImport } from './routes/snowrider[.]html'
+import { Route as GamesSnowriderDothtmlRouteImport } from './routes/games/snowrider[.]html'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const SnowriderDothtmlRoute = SnowriderDothtmlRouteImport.update({
   path: '/snowrider.html',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesSnowriderDothtmlRoute = GamesSnowriderDothtmlRouteImport.update({
+  id: '/games/snowrider.html',
+  path: '/games/snowrider.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/snowrider.html': typeof SnowriderDothtmlRoute
+  '/games/snowrider.html': typeof GamesSnowriderDothtmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/snowrider.html': typeof SnowriderDothtmlRoute
+  '/games/snowrider.html': typeof GamesSnowriderDothtmlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/snowrider.html': typeof SnowriderDothtmlRoute
+  '/games/snowrider.html': typeof GamesSnowriderDothtmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/snowrider.html'
+  fullPaths: '/' | '/snowrider.html' | '/games/snowrider.html'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/snowrider.html'
-  id: '__root__' | '/' | '/snowrider.html'
+  to: '/' | '/snowrider.html' | '/games/snowrider.html'
+  id: '__root__' | '/' | '/snowrider.html' | '/games/snowrider.html'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SnowriderDothtmlRoute: typeof SnowriderDothtmlRoute
+  GamesSnowriderDothtmlRoute: typeof GamesSnowriderDothtmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SnowriderDothtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/snowrider.html': {
+      id: '/games/snowrider.html'
+      path: '/games/snowrider.html'
+      fullPath: '/games/snowrider.html'
+      preLoaderRoute: typeof GamesSnowriderDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SnowriderDothtmlRoute: SnowriderDothtmlRoute,
+  GamesSnowriderDothtmlRoute: GamesSnowriderDothtmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

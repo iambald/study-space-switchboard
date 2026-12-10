@@ -1,6 +1,6 @@
 /**
  * Opens a new about:blank tab titled "Home" and fills it with a full-screen,
- * borderless iframe pointing at /snowrider.html. Must be called from a click
+ * borderless iframe pointing at /games/snowrider.html. Must be called from a click
  * or key press, or the browser blocks the new tab.
  *
  * The tab's page is written as a complete standards-mode document: an iframe
@@ -10,7 +10,7 @@ export function openHomeTab(): Window | null {
   const tab = window.open("about:blank", "_blank");
   if (!tab) return null;
 
-  const src = new URL("/snowrider.html", window.location.origin).href;
+  const src = new URL("/games/snowrider.html", window.location.origin).href;
   const doc = tab.document;
   doc.open();
   doc.write(
