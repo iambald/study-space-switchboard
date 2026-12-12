@@ -228,7 +228,8 @@
   .bubble::after { content: ""; position: absolute; right: 10px; top: 100%; border: 6px solid transparent; border-top-color: var(--pink); }
 
   /* ---------- Player ---------- */
-  .player { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #000; }
+  /* above the cards (101) and the page scanlines (100), so nothing covers a running flashcard */
+  .player { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: #000; }
   .player-bar {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
     padding: 10px 14px; background: var(--panel); border-bottom: 3px solid var(--pink);
@@ -352,10 +353,35 @@
   const FLASHCARDS = [
     { title: 'Snow Rider 3D', category: '3D / Unity', thumbnail: '', path: '/games/snowrider.html' },
     { title: 'Web Dashers', category: 'Action', thumbnail: '', path: '/games/clwebdashers.html' },
+    { title: 'Slope', category: '3D / Unity', thumbnail: '', path: '/games/slope.html' },
+    { title: 'Tunnel Rush', category: '3D / Unity', thumbnail: '', path: '/games/cltunnelrush.html' },
+    { title: 'Solar Smash', category: '3D / Unity', thumbnail: '', path: '/games/clsolarsmash.html' },
+    { title: 'Subway Surfers: Barcelona', category: 'Action', thumbnail: '', path: '/games/clsubwaysurfersbarcelona.html' },
+    { title: 'Superhot', category: 'Action', thumbnail: '', path: '/games/clsuperhot.html' },
+    { title: 'Time Shooter 3: SWAT', category: 'Action', thumbnail: '', path: '/games/cltimeshooter3.html' },
+    { title: 'Stickman Hook', category: 'Action', thumbnail: '', path: '/games/clstickmanhook.html' },
+    { title: 'Stick Fighter', category: 'Action', thumbnail: '', path: '/games/clstickfighter.html' },
+    { title: 'Stickman GTA City', category: 'Action', thumbnail: '', path: '/games/clstickmangtacity.html' },
+    { title: 'Squid Playground', category: 'Action', thumbnail: '', path: '/games/clsquidplayground.html' },
+    { title: 'Steal a Brainrot', category: 'Action', thumbnail: '', path: '/games/clstealbrainrot.html' },
+    { title: 'Wave Dash', category: 'Action', thumbnail: '', path: '/games/clwavedash.html' },
+    { title: 'Yohoho.io', category: 'Action', thumbnail: '', path: '/games/clyohohoio.html' },
+    { title: 'Undertale: Last Breath', category: 'Action', thumbnail: '', path: '/games/clundertalelb.html' },
+    { title: 'Ultimate Car Driving Simulator', category: 'Driving', thumbnail: '', path: '/games/clUltimatecardrivingsimulator.html' },
+    { title: 'Wheelie Bike', category: 'Driving', thumbnail: '', path: '/games/clwheeliebike.html' },
+    { title: 'Wordle', category: 'Puzzle', thumbnail: '', path: '/games/clwordle.html' },
+    { title: 'Stacktris', category: 'Puzzle', thumbnail: '', path: '/games/clstacktris.html' },
+    { title: 'Uno', category: 'Puzzle', thumbnail: '', path: '/games/cluno.html' },
+    { title: 'Plants vs. Zombies Modded', category: 'Casual', thumbnail: '', path: '/games/PVZM.html' },
+    { title: 'Tiny Fishing', category: 'Casual', thumbnail: '', path: '/games/cltinyfishing.html' },
+    { title: 'Web Fishing', category: 'Casual', thumbnail: '', path: '/games/clwebfishing.html' },
+    { title: 'Volley Random', category: 'Casual', thumbnail: '', path: '/games/clvolleyrandom.html' },
+    { title: 'Sprunki', category: 'Casual', thumbnail: '', path: '/games/clsprunki.html' },
+    { title: 'Spacebar Clicker', category: 'Casual', thumbnail: '', path: '/games/clspacebarclicker.html' },
   ];
 
   // Side tabs, in the order they appear. 'All' always shows everything.
-  const CATEGORIES = ['All', '3D / Unity', 'Action', 'Driving', 'Puzzle'];
+  const CATEGORIES = ['All', '3D / Unity', 'Action', 'Driving', 'Puzzle', 'Casual'];
 
   // Where the Panic button sends the tab.
   const PANIC_URL = 'https://launchpad.classlink.com/';
