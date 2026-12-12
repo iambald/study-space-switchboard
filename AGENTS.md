@@ -32,5 +32,7 @@ use the editor.
 ## Project rules
 - Calculator logic lives in `src/lib/calculator.ts` as a pure `pressKey` reducer, tested in `src/test/calculator.test.ts`; the component only renders. Why: keeps the maths testable.
 - The new-tab launcher is `src/lib/open-home-tab.ts` and is only called from click/key handlers. Why: browsers block new tabs opened outside a user action.
+- The launcher opens only from the calculator passcode check (`isUnlock` in `src/lib/calculator.ts`), and after opening the tab it `location.replace`s the cover page to an outside site. Why: the owner wants the cover page to behave as a plain calculator and leave no trace in the original tab.
+- `public/arcade.html` names its list and functions as flashcards (`FLASHCARDS`, `openFlashcard`), but files stay under `/games/`. Why: the Snow Rider route and ad stand-in depend on that path.
 - `/games/snowrider.html` is a server route (`src/routes/games/snowrider[.]html.ts`, with `/snowrider.html` redirecting to it) that streams the asset in `src/assets/snowrider.html.asset.json`. Why: the file exceeds the 10 MB per-file repo limit, and the asset host serves it as a download with scripts blocked.
 - `public/games/js/main.min.js` is a stand-in for the GameDistribution ad SDK that the game requests at `js/main.min.js` relative to its own page, so it must sit beside the game's route; it must keep `gdsdk.AdType`. Why: the loader lives inside the compressed game asset, and the game reads `gdsdk.AdType` before calling the ad functions.

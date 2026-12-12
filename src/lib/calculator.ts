@@ -33,6 +33,14 @@ function format(n: number): string {
   return String(parseFloat(n.toPrecision(12)));
 }
 
+/** The number to type before pressing "=" to open the hidden tab. */
+export const PASSCODE = "836";
+
+/** True when pressing `key` now should unlock: the display shows exactly the passcode, typed on its own, and the key is "=". */
+export function isUnlock(state: CalcState, key: string): boolean {
+  return key === "=" && state.operator === null && state.display === PASSCODE;
+}
+
 /** Keys: digits, ".", an operator, "=", "C", "±", "%". */
 export function pressKey(state: CalcState, key: string): CalcState {
   if (key === "C") return initialCalcState;

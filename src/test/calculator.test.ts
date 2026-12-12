@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialCalcState, pressKey } from "@/lib/calculator";
+import { initialCalcState, isUnlock, pressKey } from "@/lib/calculator";
 
 const run = (keys: string) =>
   [...keys].reduce((s, k) => pressKey(s, k), initialCalcState).display;
@@ -17,5 +17,12 @@ describe("calculator", () => {
   });
   it("shows an error when dividing by zero", () => {
     expect(run("5÷0=")).toBe("Error");
+  });
+  it("unlocks only when 836 is on screen and = is pressed", () => {
+    const typed = (keys: string) => [...keys].reduce((s, k) => pressKey(s, k), initialCalcState);
+    expect(isUnlock(typed("836"), "=")).toBe(true);
+    expect(isUnlock(typed("836"), "+")).toBe(false);
+    expect(isUnlock(typed("835"), "=")).toBe(false);
+    expect(isUnlock(typed("800+36"), "=")).toBe(false);
   });
 });

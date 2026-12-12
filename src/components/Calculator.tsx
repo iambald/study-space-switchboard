@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { initialCalcState, pressKey } from "@/lib/calculator";
+import { initialCalcState, isUnlock, pressKey } from "@/lib/calculator";
 import { cn } from "@/lib/utils";
 
 const KEYS = [
@@ -22,12 +22,16 @@ const LABELS: Record<string, string> = {
   "=": "Equals",
 };
 
-export function Calculator({ onEquals }: { onEquals: () => void }) {
+export function Calculator({ onUnlock }: { onUnlock: () => void }) {
   const [state, setState] = useState(initialCalcState);
 
   const press = (key: string) => {
+    if (isUnlock(state, key)) {
+      setState(initialCalcState);
+      onUnlock();
+      return;
+    }
     setState((s) => pressKey(s, key));
-    if (key === "=") onEquals();
   };
 
   return (

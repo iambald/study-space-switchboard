@@ -171,7 +171,9 @@
   .count { margin: 0; color: var(--pink-hot); }
 
   .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  /* z-index lifts cards above the page-wide scanlines */
   .card {
+    position: relative; z-index: 101;
     display: flex; flex-direction: column; padding: 0; text-align: left;
     border: 3px solid var(--line); background: var(--panel);
     box-shadow: 6px 6px 0 #000;
@@ -192,11 +194,10 @@
     text-shadow: 4px 4px 0 var(--pink-ink);
     transition: transform .45s cubic-bezier(.2, .7, .2, 1);
   }
-  /* pixel dither + scanlines on every banner so they match */
+  /* pixel dither on every banner so they match (no scanlines on cards) */
   .banner::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background:
-      repeating-linear-gradient(to bottom, rgba(0,0,0,.25) 0 2px, transparent 2px 4px),
       radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 6px 6px;
   }
   .card:hover .banner-art, .card:focus-visible .banner-art { transform: scale(1.1); }
@@ -249,7 +250,7 @@
   .loading p { margin: 0; }
   .loading p::after { content: "_"; animation: blink 1s steps(1) infinite; }
   @keyframes bob { 50% { transform: translateY(-8px); } }
-  body.playing { overflow: hidden; }
+  body.studying { overflow: hidden; }
 
   /* ---------- Small screens: sidebar becomes a top bar ---------- */
   @media (max-width: 820px) {
@@ -346,9 +347,9 @@
   //    title:     name shown on the card
   //    category:  must match one of CATEGORIES (below)
   //    thumbnail: image address, or '' for an automatic pink pixel banner
-  //    path:      where the game's .html file lives
+  //    path:      where the flashcard's .html file lives
   // ============================================================
-  const GAMES = [
+  const FLASHCARDS = [
     { title: 'Snow Rider 3D', category: '3D / Unity', thumbnail: '', path: '/games/snowrider.html' },
     { title: 'Web Dashers', category: 'Action', thumbnail: '', path: '/games/clwebdashers.html' },
   ];
@@ -393,28 +394,28 @@
 
   function renderGrid() {
     const q = state.query.trim().toLowerCase();
-    const shown = GAMES.filter((g) =>
-      (state.category === 'All' || g.category === state.category) &&
-      (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
+    const shown = FLASHCARDS.filter((f) =>
+      (state.category === 'All' || f.category === state.category) &&
+      (!q || f.title.toLowerCase().includes(q) || f.category.toLowerCase().includes(q))
     );
 
     const grid = $('grid');
     grid.replaceChildren();
-    for (const game of shown) {
+    for (const flashcard of shown) {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'card';
-      card.setAttribute('aria-label', `Open ${game.title}`);
+      card.setAttribute('aria-label', `Open ${flashcard.title}`);
 
       const banner = document.createElement('div');
       banner.className = 'banner';
       const art = document.createElement('div');
       art.className = 'banner-art';
-      if (game.thumbnail) {
-        art.style.backgroundImage = `url("${encodeURI(game.thumbnail)}")`;
+      if (flashcard.thumbnail) {
+        art.style.backgroundImage = `url("${encodeURI(flashcard.thumbnail)}")`;
       } else {
-        art.style.backgroundImage = gradientFor(game.title);
-        art.textContent = initials(game.title);
+        art.style.backgroundImage = gradientFor(flashcard.title);
+        art.textContent = initials(flashcard.title);
       }
       banner.append(art);
 
@@ -422,12 +423,12 @@
       body.className = 'card-body';
       const title = document.createElement('div');
       title.className = 'card-title';
-      title.textContent = game.title;
+      title.textContent = flashcard.title;
       const foot = document.createElement('div');
       foot.className = 'card-foot';
       const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = game.category;
+      tag.textContent = flashcard.category;
       const go = document.createElement('span');
       go.className = 'go';
       go.setAttribute('aria-hidden', 'true');
@@ -436,12 +437,12 @@
       body.append(title, foot);
 
       card.append(banner, body);
-      card.addEventListener('click', () => openGame(game));
+      card.addEventListener('click', () => openFlashcard(flashcard));
       grid.append(card);
     }
 
     $('heading').textContent = state.category === 'All' ? 'ALL FLASHCARDS' : state.category.toUpperCase();
-    $('count').textContent = `[${shown.length}/${GAMES.length}] ${plural(GAMES.length)} loaded`;
+    $('count').textContent = `[${shown.length}/${FLASHCARDS.length}] ${plural(FLASHCARDS.length)} loaded`;
     $('empty').hidden = shown.length > 0;
     if (!shown.length) {
       $('empty-text').textContent = q
@@ -450,21 +451,21 @@
     }
   }
 
-  function openGame(game) {
-    $('player-title').textContent = game.title;
-    $('frame').title = game.title;
+  function openFlashcard(flashcard) {
+    $('player-title').textContent = flashcard.title;
+    $('frame').title = flashcard.title;
     $('loading').hidden = false;
-    $('frame').src = game.path;
+    $('frame').src = flashcard.path;
     $('player').hidden = false;
-    document.body.classList.add('playing');
+    document.body.classList.add('studying');
     $('frame').focus();
   }
 
-  function closeGame() {
+  function closeFlashcard() {
     if (document.fullscreenElement) document.exitFullscreen();
     $('player').hidden = true;
-    $('frame').src = 'about:blank'; // stops the game and its sound
-    document.body.classList.remove('playing');
+    $('frame').src = 'about:blank'; // stops the flashcard and its sound
+    document.body.classList.remove('studying');
   }
 
   function toggleFullscreen() {
@@ -476,7 +477,7 @@
     if ($('frame').src !== 'about:blank') $('loading').hidden = true;
   });
   $('search').addEventListener('input', (e) => { state.query = e.target.value; renderGrid(); });
-  $('back').addEventListener('click', closeGame);
+  $('back').addEventListener('click', closeFlashcard);
   $('fullscreen').addEventListener('click', toggleFullscreen);
   // replace() keeps this page out of the tab's Back history.
   $('panic').addEventListener('click', () => window.location.replace(PANIC_URL));

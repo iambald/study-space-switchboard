@@ -44,13 +44,12 @@ function Index() {
           <input
             type="search"
             placeholder="Search notes, topics, formulas…"
-            onClick={() => openHomeTab()}
             className="h-14 w-full rounded-full border border-border bg-card pl-13 pr-6 text-base text-foreground shadow-soft placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
       </form>
 
-      <Calculator onEquals={() => openHomeTab()} />
+      <Calculator onUnlock={() => openHomeTab()} />
     </main>
   );
 }
