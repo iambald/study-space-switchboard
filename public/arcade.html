@@ -234,6 +234,8 @@
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
     padding: 10px 14px; background: var(--panel); border-bottom: 3px solid var(--pink);
   }
+  /* In fullscreen the top bar goes away so the flashcard fills the screen; Esc leaves. */
+  .player:fullscreen .player-bar { display: none; }
   .player-title { text-align: center; font-family: var(--pixel); font-size: 12px; color: var(--pink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar-btn {
     height: 38px; padding: 0 14px;
