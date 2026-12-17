@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import offlineFlight from "@/assets/games/clrealflightsim-offline.html.asset.json";
 
 type Pointer = { url: string };
 
@@ -16,6 +17,8 @@ for (const [path, pointer] of Object.entries(pointers)) {
   const name = path.split("/").pop()?.replace(/\.asset\.json$/, "");
   if (name) byName.set(name, pointer.url);
 }
+// Keep the new replacement in the served module graph during preview updates.
+byName.set("clrealflightsim-offline.html", offlineFlight.url);
 
 export const Route = createFileRoute("/games/$file")({
   server: {
