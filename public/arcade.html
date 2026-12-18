@@ -296,6 +296,8 @@
       <span aria-hidden="true">$</span>
       <input id="search" type="search" placeholder="search flashcards…" aria-label="Search flashcards" autocomplete="off">
     </label>
+    <button id="ui-sound" class="bar-btn" type="button" aria-pressed="true" aria-label="UI sounds">SOUND ON</button>
+    <label>Volume <input id="ui-volume" type="range" min="0" max="100" value="40" aria-label="UI sound volume" style="width:80px;vertical-align:middle"></label>
     <button id="panic" class="panic" type="button">PANIC</button>
   </div>
 </header>
@@ -344,6 +346,7 @@
   </div>
 </section>
 
+<script src="/ui-sounds.js"></script>
 <script>
   // ============================================================
   //  FLASHCARD LIST — add a new one by copying a line below.
@@ -433,6 +436,27 @@
 
   const $ = (id) => document.getElementById(id);
   const state = { query: '', category: 'All' };
+  const uiSounds = new UISounds();
+  document.addEventListener('pointerdown', () => uiSounds.unlock(), { capture: true });
+  document.addEventListener('keydown', () => uiSounds.unlock(), { capture: true });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('button') && event.target.closest('button').id !== 'ui-sound') uiSounds.play('click');
+  }, { capture: true });
+  $('ui-sound').addEventListener('click', () => {
+    uiSounds.enabled = !uiSounds.enabled;
+    $('ui-sound').setAttribute('aria-pressed', String(uiSounds.enabled));
+    $('ui-sound').textContent = uiSounds.enabled ? 'SOUND ON' : 'SOUND OFF';
+    uiSounds.play('click');
+  });
+  $('ui-volume').addEventListener('input', (event) => { uiSounds.volume = Number(event.target.value) / 100; });
+  // Delegation also catches cards passing under the pointer while scrolling.
+  $('grid').addEventListener('pointerover', (event) => {
+    const card = event.target.closest('.card');
+    if (event.pointerType !== 'touch' && card && !card.contains(event.relatedTarget)) uiSounds.play('hover');
+  });
+  $('grid').addEventListener('focusin', (event) => {
+    if (event.target.matches('.card')) uiSounds.play('hover');
+  });
 
   // A stable pink/magenta/purple banner per title, so every card matches the theme.
   function gradientFor(title) {
